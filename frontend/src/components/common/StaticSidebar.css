@@ -1,0 +1,53 @@
+/* Keep the shell fixed; only navigation scrolls. */
+.cw-sidebar.cw-sidebar, .pw-sidebar.pw-sidebar, .pro-sidebar.pro-sidebar, .cd-sidebar.cd-sidebar {
+  box-sizing: border-box; height: 100dvh; max-height: 100dvh; overflow: hidden;
+}
+.cw-sidebar > .cw-brand, .cw-sidebar > .cw-nav-label, .cw-sidebar > .cw-account, .cw-sidebar > .cw-sidebar-footer,
+.pw-sidebar > .pw-brand, .pw-sidebar > .pw-nav-label, .pw-sidebar > .pw-account, .pw-sidebar > .pw-sidebar-footer,
+.pro-sidebar > .pro-brand, .pro-sidebar > .pro-sidebar-label, .pro-sidebar > .pro-sidebar-profile, .pro-sidebar > .pro-sidebar-footer,
+.cd-sidebar > .cd-brand, .cd-sidebar > .cd-sidebar-bottom { flex-shrink: 0; }
+.cw-sidebar > .cw-navigation, .pw-sidebar > nav, .pro-sidebar > .pro-nav, .cd-sidebar > .cd-sidebar-scroll {
+  flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin;
+}
+.cw-navigation > button, .pw-sidebar > nav > button, .pro-nav > button { flex-shrink: 0; }
+.cw-sidebar > .cw-sidebar-spacer, .pw-sidebar > .pw-spacer, .pro-sidebar > .pro-sidebar-spacer { flex: 0 0 8px; min-height: 0; }
+.cw-sidebar > .sl-static-logout { display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border: 1px solid rgba(240,128,128,.2); border-radius: 8px; background: rgba(240,128,128,.08); color: #f08080; cursor: pointer; font: inherit; text-align: left; flex-shrink: 0; margin-bottom: 8px; }
+.cw-sidebar > .sl-static-logout:disabled { cursor: wait; opacity: .65; }
+@media (max-height: 600px) {
+ .cw-sidebar > .cw-sidebar-footer, .pw-sidebar > .pw-sidebar-footer, .pro-sidebar > .pro-sidebar-footer, .cd-sidebar .cd-sidebar-copyright { display: none; }
+}
+
+/* Compact customer navigation, matching professional workspace density. */
+.cw-sidebar.cw-sidebar, .cd-sidebar.cd-sidebar { padding-top: 20px; padding-bottom: 10px; }
+.cw-sidebar > .cw-brand { margin-bottom: 20px; gap: 10px; }
+.cw-sidebar .cw-logo { width: 40px; height: 40px; }
+.cw-sidebar .cw-brand strong { font-size: 23px; }
+.cw-sidebar .cw-brand small { font-size: 9px; }
+.cw-sidebar > .cw-nav-label { margin-bottom: 9px; font-size: 10px; }
+.cd-sidebar > .cd-brand { padding-bottom: 14px; }
+.cd-sidebar .cd-sidebar-label { margin: 8px 12px 5px; font-size: 10px; }
+.cd-sidebar .cd-navigation, .cw-sidebar > .cw-navigation { gap: 4px; margin-bottom: 0; }
+.cw-sidebar .cw-nav-item, .cd-sidebar .cd-nav-item { min-height: 0; height: clamp(32px, 5.1dvh, 44px); padding: 0 12px; gap: 12px; font-size: 14px; line-height: 1.2; flex-shrink: 0; }
+.cw-sidebar .cw-nav-item > svg, .cd-sidebar .cd-nav-item > svg { width: 19px; height: 19px; flex-shrink: 0; }
+.cd-sidebar .cd-sidebar-help { display: none; }
+.cw-sidebar > .sl-static-logout, .cd-sidebar .cd-back-website { padding: 9px 12px !important; font-size: 13px !important; min-height: 36px; margin-bottom: 6px; }
+.cw-sidebar > .cw-account, .cd-sidebar .cd-account-card { padding: 9px 10px; gap: 9px; }
+.cw-sidebar .cw-account-avatar, .cd-sidebar .cd-account-avatar { width: 36px; height: 36px; }
+.cw-sidebar > .cw-sidebar-footer, .cd-sidebar .cd-sidebar-copyright { margin-top: 10px; padding-top: 9px; font-size: 10px; line-height: 1.45; gap: 2px; }
+/* No scrollbar on normal desktop heights; retain access on unusually short screens. */
+@media (min-height: 760px) {
+ .cw-sidebar > .cw-navigation, .cd-sidebar > .cd-sidebar-scroll { overflow-y: auto; scrollbar-width: none; }
+ .cw-sidebar > .cw-navigation::-webkit-scrollbar, .cd-sidebar > .cd-sidebar-scroll::-webkit-scrollbar { display: none; }
+}
+@media (max-height: 759px) {
+ .cw-sidebar.cw-sidebar, .cd-sidebar.cd-sidebar { padding-top: 12px; }
+ .cw-sidebar > .cw-brand { margin-bottom: 10px; }
+ .cd-sidebar > .cd-brand { padding-bottom: 8px; }
+ .cw-sidebar .cw-nav-item, .cd-sidebar .cd-nav-item { height: 32px; font-size: 14px; }
+ .cw-sidebar > .cw-navigation, .cd-sidebar > .cd-sidebar-scroll { scrollbar-width: none; }
+ .cw-sidebar > .cw-navigation::-webkit-scrollbar, .cd-sidebar > .cd-sidebar-scroll::-webkit-scrollbar { display: none; }
+}
+
+/* Consistent readable professional navigation. */
+.pw-sidebar > nav > button, .pro-sidebar .pro-nav > button { font-size: 14px; line-height: 1.2; }
+.pw-sidebar > nav > button > svg, .pro-sidebar .pro-nav > button > svg { width: 19px; height: 19px; flex-shrink: 0; }

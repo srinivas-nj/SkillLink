@@ -1,0 +1,16 @@
+const User=require('../models/User');
+const Booking=require('../models/Booking');
+const Review=require('../models/Review');
+const fields='name email role profession city district location isVerified availability experience experienceBand skills createdAt suspended suspensionReason';
+const validRole=r=>['customer','professional'].includes(r);
+const validId=id=>/^[a-f0-9]{24}$/i.test(id);
+function invalid(message,status=400){throw Object.assign(new Error(message),{status});}
+async function list(query){const {role,q='',verified='all',status='all',page='1'}=query;if(!validRole(role)||typeof q!=='string'||q.length>100||!['all','yes','no'].includes(verified)||typeof page!=='string'||!/^\d{1,5}$/.test(page)||Number(page)<1)invalid('Invalid filters');if(!['all','active','suspended'].includes(status))invalid('Invalid status');const filter={role};if(status!=='all')filter.suspended=status==='suspended'?true:{$ne:true};if(verified!=='all')filter.isVerified=verified==='yes'?true:{$ne:true};if(q.trim()){const re=new RegExp(q.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i');filter.$or=['name','email','profession','city','location'].map(k=>({[k]:re}));}const [total,users]=await Promise.all([User.countDocuments(filter),User.find(filter).select(fields).sort({createdAt:-1,_id:-1}).skip((Number(page)-1)*20).limit(20).lean()]);return {total,users,page:Number(page),pageSize:20};}
+async function detail(id){if(!validId(id))invalid('Invalid account');const user=await User.findById(id).select(fields+' about adminActivity').lean();if(!user||!validRole(user.role))invalid('Account not found',404);const filter={[user.role]:user._id};const [bookings,bookingCount,reviews,reviewCount]=await Promise.all([Booking.find(filter).select('service status price date createdAt').sort({createdAt:-1}).limit(10).lean(),Booking.countDocuments(filter),Review.find(filter).select('rating comment service createdAt').sort({createdAt:-1}).limit(10).lean(),Review.countDocuments(filter)]);return {user,bookings,bookingCount,reviews,reviewCount};}
+async function verify(id,body,admin){if(!validId(id)||typeof body?.verified!=='boolean')invalid('Invalid verification request');const user=await User.findOneAndUpdate({_id:id,role:{$in:['customer','professional']}},{$set:{isVerified:body.verified},$push:{adminActivity:{admin:String(admin._id),action:body.verified?'verified':'unverified',reason:'Manual verification',at:new Date()}}},{returnDocument:'after'}).select(fields).lean();if(!user)invalid('Account not found',404);return user;}
+async function suspend(id,body,admin){
+ if(!validId(id)||typeof body?.suspended!=='boolean'||typeof body.reason!=='string'||!body.reason.trim()||body.reason.length>500)invalid('A reason of 1–500 characters is required');
+ const user=await User.findOneAndUpdate({_id:id,role:{$in:['customer','professional']},suspended:body.suspended?{$ne:true}:true},{$set:{suspended:body.suspended,suspensionReason:body.suspended?body.reason.trim():''},$inc:{sessionVersion:1},$push:{adminActivity:{admin:String(admin._id),action:body.suspended?'suspended':'reactivated',reason:body.reason.trim(),at:new Date()}}},{returnDocument:'after'}).select(fields).lean();
+ if(!user)invalid('Account not found or already in requested state',400);return user;
+}
+module.exports={list,detail,verify,suspend};

@@ -1,0 +1,16 @@
+**/node_modules/
+**/dist/
+**/.env
+**/.env.*
+!**/.env.example
+**/uploads/
+**/coverage/
+**/*.log
+**/*.zip
+**/*.bak
+**/*.backup*
+**/*Backup*/
+**/*.pem
+**/*.key
+
+/AuthIntegration/
