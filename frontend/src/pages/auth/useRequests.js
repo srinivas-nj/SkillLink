@@ -1,6 +1,6 @@
 import { useSession } from "./SessionContext";
 import {useState,useEffect,useCallback,useRef} from "react";
-const base=(import.meta.env.VITE_API_URL||"http://localhost:5000").replace(/\/+$/,"")+"/api/requests";
+const base=((import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))).replace(/\/+$/,"")+"/api/requests";
 async function api(path="",method="GET",body){const res=await fetch(base+path,{method,credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},...(body===undefined?{}:{body:JSON.stringify(body)})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.message||"Request failed");return data;}
 export function useRequests(){const {cache}=useSession();const [requests,setRequests]=useState(()=>cache.get("requests")||[]),[loading,setLoading]=useState(()=>!cache.has("requests")),[error,setError]=useState(""),[busy,setBusy]=useState(false);const lock=useRef(false),version=useRef(0);
 const refresh=useCallback(async()=>{if(lock.current)return;const v=++version.current;setLoading(true);try{const d=await api();if(v===version.current){cache.set("requests",d.requests);setRequests(d.requests);setError("");}}catch(e){if(v===version.current)setError(e.message);}finally{if(v===version.current)setLoading(false);}},[]);

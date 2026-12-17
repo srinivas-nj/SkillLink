@@ -1,6 +1,6 @@
 import {useEffect,useState,useRef} from 'react';
 import './BookingPayment.css';
-const base=`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/payments`;
+const base=`${(import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))}/api/payments`;
 async function api(path='',body){const r=await fetch(base+path,{credentials:'include',method:body?'POST':'GET',headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json();if(!r.ok||!d.success)throw Error(d.message||'Payment service unavailable');return d;}
 let loadingScript;
 function checkout(){if(window.Razorpay)return Promise.resolve();if(!loadingScript)loadingScript=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=()=>window.Razorpay?resolve():reject(Error('Checkout unavailable'));s.onerror=()=>{s.remove();reject(Error('Unable to load Razorpay'));};document.head.appendChild(s);}).catch(e=>{loadingScript=null;throw e;});return loadingScript;}

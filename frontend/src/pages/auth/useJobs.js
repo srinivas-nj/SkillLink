@@ -1,6 +1,6 @@
 import { useSession } from "./SessionContext";
 import {useState,useEffect,useRef,useCallback} from 'react';
-const base=(import.meta.env.VITE_API_URL||'http://localhost:5000').replace(/\/+$/,'')+'/api/requests/jobs';
+const base=((import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))).replace(/\/+$/,'')+'/api/requests/jobs';
 async function api(path='',method='GET',body){const r=await fetch(base+path,{method,credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.message||'Jobs request failed');return d;}
 export function useJobs(){const {cache}=useSession();const [jobs,setJobs]=useState(()=>cache.get("jobs")||[]),[applications,setApplications]=useState(()=>cache.get("applications")||[]),[error,setError]=useState(''),[loading,setLoading]=useState(()=>!cache.has("jobs")),[busy,setBusy]=useState(false);const lock=useRef(false),version=useRef(0);
 const refresh=useCallback(async()=>{if(lock.current)return;const v=++version.current;try{const [j,a]=await Promise.all([api(),api('/applications')]);if(v===version.current){cache.set("jobs",j.jobs);cache.set("applications",a.applications);setJobs(j.jobs);setApplications(a.applications);setError('');}}catch(e){if(v===version.current)setError(e.message);}finally{if(v===version.current)setLoading(false);}},[]);

@@ -2,7 +2,7 @@ import {downloadReceipt} from "../../components/common/PaymentHistory";
 import {useEffect,useState} from 'react';
 import {IndianRupee,Wallet} from 'lucide-react';
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(n/100);
-const base=`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/payments`;
+const base=`${(import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))}/api/payments`;
 export default function ProfessionalEarnings({bookings,bookingsLoading,bookingsError,refreshBookings}){
  const [payments,setPayments]=useState(null),[error,setError]=useState(''),[refresh,setRefresh]=useState(0);
  useEffect(()=>{let alive=true, busy=false;const load=async()=>{if(busy)return;busy=true;try{const r=await fetch(base,{credentials:'include'});const d=await r.json();if(!r.ok||!d.success||!Array.isArray(d.payments))throw Error(d.message||'Unable to load payments');if(alive){setPayments(d.payments);setError('');}}catch(e){if(alive)setError(e.message);}finally{busy=false;}};load();const timer=setInterval(load,15000);window.addEventListener('focus',load);return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',load);};},[refresh]);

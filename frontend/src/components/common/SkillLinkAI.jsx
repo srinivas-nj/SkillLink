@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import './SkillLinkAI.css';
-const base=(import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/,'')+'/api/ai';
+const base=((import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))).replace(/\/+$/,'')+'/api/ai';
 async function api(path,{method='GET',body,signal}={}){
  const r=await fetch(base+path,{method,credentials:'include',cache:'no-store',signal,...(body!==undefined?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
  const d=await r.json();if(!r.ok||!d.success)throw Error(d.message||'AI request failed.');return d;

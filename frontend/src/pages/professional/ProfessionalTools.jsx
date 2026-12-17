@@ -2,7 +2,7 @@ import {useEffect,useState,useRef} from 'react';
 import {useNavigate} from 'react-router-dom';
 import {BriefcaseBusiness,MapPin,CalendarDays,ArrowRight,RefreshCw,ShieldCheck,Headphones,Search,Settings,MessageCircle,Wallet,UserRound,LogOut,Bot,ClipboardList} from 'lucide-react';
 import './ProfessionalTools.css';
-const API=(import.meta.env.VITE_API_URL||'http://localhost:5000').replace(/\/+$/,'')+'/api/auth/professional-tools';
+const API=((import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))).replace(/\/+$/,'')+'/api/auth/professional-tools';
 async function api(path,method='GET',body){const r=await fetch(API+path,{method,credentials:'include',cache:'no-store',headers:{'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const d=await r.json();if(!r.ok||!d.success)throw new Error(d.message||'Request failed');return d;}
 const money=v=>v==null?'Negotiable':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v);
 const date=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'Flexible date';

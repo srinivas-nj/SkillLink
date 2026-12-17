@@ -5,17 +5,23 @@ const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 const mongoose = require("mongoose");
 const http = require("http");
+const path = require("path");
 const { Server } = require("socket.io");
 
 const connectDB = require("./config/db");
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, ".env") });
+if (process.env.NODE_ENV === "production" && !process.env.CLIENT_URL && process.env.RENDER_EXTERNAL_URL) {
+  process.env.CLIENT_URL = new URL(process.env.RENDER_EXTERNAL_URL).origin;
+}
 
 const {
   initializeSocket,
 } = require("./socket/socketHandler");
 
 const app = express();
+const production = process.env.NODE_ENV === "production";
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
 
 /* =========================================
    SERVER CONFIGURATION
@@ -66,7 +72,17 @@ initializeSocket(io);
    SECURITY MIDDLEWARE
 ========================================= */
 
-app.use(helmet());
+app.use(helmet(production ? {
+  contentSecurityPolicy: { directives: {
+    scriptSrc: ["'self'", "https://checkout.razorpay.com"],
+    styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+    fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+    imgSrc: ["'self'", "data:", "blob:", "https://images.unsplash.com", "https://*.razorpay.com"],
+    connectSrc: ["'self'", CLIENT_URL.replace(/^http/, "ws"), "https://*.razorpay.com"],
+    frameSrc: ["https://*.razorpay.com"],
+  } },
+  crossOriginEmbedderPolicy: false,
+} : {}));
 
 app.use(
   cors({
@@ -138,7 +154,7 @@ app.use(
 app.use("/api/requests", require("./routes/requestRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 
-app.get("/", (req, res) => {
+if (!production) app.get("/", (req, res) => {
   res.json({
     success: true,
     message: "Welcome to SkillLink Backend API",
@@ -176,6 +192,16 @@ app.use('/api/reviews', require('./routes/reviewRoutes'));
 
 app.use("/api/ai", require("./routes/aiRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
+
+if (production) {
+  const dist = path.resolve(__dirname, "../frontend/dist");
+  app.use(express.static(dist, { index: false }));
+  app.get(/^(?!\/api(?:\/|$)|\/socket\.io(?:\/|$)).*/, (req, res, next) => {
+    if (!req.accepts("html") || path.extname(req.path)) return next();
+    res.set("Cache-Control", "no-cache");
+    res.sendFile(path.join(dist, "index.html"));
+  });
+}
 
 app.use((req, res) => {
   res.status(404).json({

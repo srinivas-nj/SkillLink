@@ -4,7 +4,7 @@ import {useNavigate} from 'react-router-dom';
 import {io} from 'socket.io-client';
 import {Bell,X,CheckCheck,MessageCircle,CalendarDays,ClipboardList} from 'lucide-react';
 import './NotificationBell.css';
-const base=(import.meta.env.VITE_API_URL||'http://localhost:5000').replace(/\/+$/,'');
+const base=((import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))).replace(/\/+$/,'');
 export async function api(path='',method='GET') {const r=await fetch(base+'/api/notifications'+path,{method,credentials:'include',cache:'no-store'});const d=await r.json();if(!r.ok||!d.success)throw Error(d.message||'Notification request failed');return d;}
 export default function NotificationBell({role}) {
  const navigate=useNavigate();const [open,setOpen]=useState(false),[data,setData]=useState({items:[],unread:0}),[error,setError]=useState(''),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true);const [toast,setToast]=useState(null); const toastTimer=useRef(null); const anchor=useRef(null),panel=useRef(null),version=useRef(0);

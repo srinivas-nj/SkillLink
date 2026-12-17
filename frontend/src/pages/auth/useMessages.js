@@ -1,4 +1,4 @@
-﻿import {
+import {
   useState,
   useEffect,
   useCallback,
@@ -12,8 +12,7 @@ import { io } from "socket.io-client";
 ========================================= */
 
 const API_URL = (
-  import.meta.env.VITE_API_URL ||
-  "http://localhost:5000"
+  (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))
 ).replace(/\/+$/, "");
 
 const MESSAGES_URL = `${API_URL}/api/messages`;

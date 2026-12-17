@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import './BookingReview.css';
-const base=`${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api/reviews`;
+const base=`${(import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))}/api/reviews`;
 async function api(path,body){const r=await fetch(base+path,{credentials:'include',method:body?'POST':'GET',headers:{'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success){const e=new Error(d.message||'Review service unavailable');e.status=r.status;throw e;}return d;}
 export default function BookingReview({booking,reviews,onSaved}){
  const [open,setOpen]=useState(false),[rating,setRating]=useState(0),[comment,setComment]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[duplicate,setDuplicate]=useState(false);const dialog=useRef(null),trigger=useRef(null),lock=useRef(false);

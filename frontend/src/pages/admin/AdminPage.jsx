@@ -5,7 +5,7 @@ import AdminUsers from './AdminUsers';
 import AdminWork from './AdminWork';
 import AdminMonitoring from './AdminMonitoring';
 import AdminSettings from './AdminSettings';
-const base=(import.meta.env.VITE_API_URL||'http://localhost:5000').replace(/\/$/,'').replace(/\/api$/,'')+'/api/admin';
+const base=((import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000"))).replace(/\/$/,'').replace(/\/api$/,'')+'/api/admin';
 async function api(path,body,signal){const r=await fetch(base+path,{credentials:'include',signal,...(body!==undefined?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});const data=await r.json();if(!r.ok){const e=new Error(data.message||'Request failed');e.status=r.status;throw e;}return data;}
 const number=n=>Number(n||0).toLocaleString('en-IN');
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n||0));

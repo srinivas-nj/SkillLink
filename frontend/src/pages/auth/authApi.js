@@ -1,6 +1,6 @@
-﻿export async function authRequest(path, body) {
+export async function authRequest(path, body) {
   const response = await fetch(
-    "http://localhost:5000/api/auth" + path,
+    (import.meta.env.VITE_API_URL || (import.meta.env.PROD ? window.location.origin : "http://localhost:5000")).replace(/\/+$/, "") + "/api/auth" + path,
     {
       method: body === undefined ? "GET" : "POST",
       credentials: "include",
