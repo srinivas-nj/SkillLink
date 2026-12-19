@@ -1,4 +1,4 @@
-
+﻿
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 .skilllink-home {
@@ -179,11 +179,12 @@
 }
 
 .button-light {
-  color: var(--green);
+  color: #163D46 !important;
   background: #f7f5ed;
 }
 
 .button-light:hover {
+  color: #163D46 !important;
   background: white;
 }
 
@@ -1505,7 +1506,7 @@
   .footer-bottom { align-items: flex-start; flex-direction: column; }
 }
 
-/* Shared royal palette — only paint, no changes to home content/layout. */
+/* Shared royal palette â€” only paint, no changes to home content/layout. */
 .skilllink-home .hero-section { background:radial-gradient(ellipse at 90% 0%,#23717a66,transparent 48%),linear-gradient(125deg,#102b36,#143e49 56%,#18545e); }
 .skilllink-home .audience-section {background:linear-gradient(120deg,#102b36,#123843);}
 .skilllink-home .trust-section {background:linear-gradient(125deg,#153d49,#102b36);}
@@ -1514,3 +1515,4 @@
 .skilllink-home .site-footer {background:linear-gradient(145deg,#102b36,#102531);}
 .skilllink-home .button-gold {background:linear-gradient(110deg,#f4d796,#d3aa63);color:#132e39;}
 .skilllink-home .button-gold:hover {background:linear-gradient(110deg,#ffe6b0,#e1bd7d);}
+
